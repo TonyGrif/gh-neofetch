@@ -30,6 +30,7 @@ uv run gh-neofetch photo.png examples/neofetch.json
 
 | Option | Description |
 |--------|-------------|
+| `--username NAME` | GitHub user whose details fill the [placeholders](#placeholders) |
 | `--width N` | Width of the art in characters (default: 38) |
 | `--invert` | Swap light and dark in the art |
 | `--svg DIR` | Also write `neofetch-dark.svg` and `neofetch-light.svg` to `DIR` |
@@ -62,8 +63,48 @@ The configuration is a JSON file with a list of sections. See
 - The card widens to fit long values.
 
 Config files for neofetch-profile also load, but only `sections`, `title`,
-`fields`, `key` and `value` are used. Other options are ignored, and
-placeholders such as `{{name}}` are printed as they are.
+`fields`, `key` and `value` are used. Other options are ignored.
+
+### Placeholders
+
+Titles and values can include details from a GitHub profile:
+
+```json
+{ "key": "Languages", "value": "{{languages}}" }
+```
+
+Use `--username` to say whose details to look up:
+
+```sh
+uv run gh-neofetch photo.png neofetch.json --username octocat
+```
+
+| Placeholder | Description |
+|-------------|-------------|
+| `{{username}}` | GitHub username |
+| `{{name}}` | Display name, or the username if there is none |
+| `{{bio}}` | Bio |
+| `{{company}}` | Company |
+| `{{location}}` | Location |
+| `{{email}}` | Public email address |
+| `{{blog}}` | Website |
+| `{{twitter}}` | Twitter/X username |
+| `{{created}}` | Date the account was created, such as `2020-03-15` |
+| `{{uptime}}` | Age of the account, such as `6 years, 2 months` |
+| `{{languages}}` | The four most common main languages, not counting forked repositories |
+| `{{repos}}` | Number of public repositories |
+| `{{gists}}` | Number of public gists |
+| `{{stars}}` | Stars across all public repositories |
+| `{{forks}}` | Forks across all public repositories |
+| `{{followers}}` | Number of followers |
+| `{{following}}` | Number of accounts followed |
+
+- Details that aren't set on GitHub are left blank.
+- Any other placeholder, such as `{{commits}}`, is an error.
+- Only public data is used, so no token is needed. GitHub allows 60 of these
+  requests an hour from one IP address. Each run makes two, plus one for every
+  100 repositories.
+- Without placeholders, nothing is requested from GitHub.
 
 ## GitHub Profile
 
@@ -71,7 +112,7 @@ placeholders such as `{{name}}` are printed as they are.
    your username:
 
    ```sh
-   uv run gh-neofetch photo.png neofetch.json --svg path/to/profile-repo
+   uv run gh-neofetch photo.png neofetch.json --username NAME --svg path/to/profile-repo
    ```
 
 2. Show the card on your profile by adding this to the `README.md` in that
@@ -90,7 +131,8 @@ placeholders such as `{{name}}` are printed as they are.
 
 3. Commit the README and both SVGs.
 
-Running the command again with the same input creates identical files.
+Run the command again to update the SVGs. They only change if the image, the
+configuration or the details on GitHub have changed.
 
 ## Development
 
@@ -103,7 +145,5 @@ uv run ty check
 
 ## Roadmap
 
-- **GitHub API:** fill in `{{username}}`, `{{name}}`, `{{languages}}` and
-  similar placeholders from the GitHub API.
 - **GitHub Actions:** recreate the SVGs on a schedule and commit them to the
   profile repository when they change.
