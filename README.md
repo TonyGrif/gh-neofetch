@@ -61,6 +61,7 @@ The configuration is a JSON file with a list of sections. See
 - `title` is optional.
 - Titles, keys and values must be text, so write `"5"` rather than `5`.
 - The card widens to fit long values.
+- Only what is in the file is shown. Nothing is added by default.
 
 Config files for neofetch-profile also load, but only `sections`, `title`,
 `fields`, `key` and `value` are used. Other options are ignored.
@@ -106,6 +107,21 @@ uv run gh-neofetch photo.png neofetch.json --username octocat
   100 repositories.
 - Without placeholders, nothing is requested from GitHub.
 
+For example, this section shows your GitHub stats:
+
+```json
+{
+  "title": "GitHub Stats",
+  "fields": [
+    { "key": "Repos", "value": "{{repos}}" },
+    { "key": "Stars", "value": "{{stars}}" },
+    { "key": "Forks", "value": "{{forks}}" },
+    { "key": "Followers", "value": "{{followers}}" },
+    { "key": "Uptime", "value": "{{uptime}}" }
+  ]
+}
+```
+
 ## GitHub Profile
 
 1. Create the SVGs in your profile repository, which is the one named after
@@ -134,6 +150,29 @@ uv run gh-neofetch photo.png neofetch.json --username octocat
 Run the command again to update the SVGs. They only change if the image, the
 configuration or the details on GitHub have changed.
 
+### Update automatically
+
+[`examples/update-card.yml`](examples/update-card.yml) is a GitHub Actions
+workflow that redraws the card on the 1st of each month. It needs no token or
+other setup:
+
+1. Add your `neofetch.json` to your profile repository.
+2. Copy `update-card.yml` to `.github/workflows/update-card.yml` in the same
+   repository.
+3. On the repository's **Actions** tab, choose **Update profile card** and press
+   **Run workflow** to create the first card.
+4. Add the `<picture>` snippet above to the repository's `README.md`.
+
+The card uses your GitHub avatar. To use another image, add it to the repository
+and set `IMAGE` at the top of the workflow to its path.
+
+- **Inactive repositories:** GitHub turns off schedules in public repositories
+  after 60 days without activity. Including `{{uptime}}` in the card avoids
+  this, because it changes every month and so leads to a commit.
+- **Request limit:** the machines that run workflows are shared, so others may
+  have used up GitHub's hourly limit. The workflow then tries again for about an
+  hour. If it still fails, the old card stays until the next run.
+
 ## Development
 
 ```sh
@@ -143,7 +182,6 @@ uv run ruff format .
 uv run ty check
 ```
 
-## Roadmap
+## License
 
-- **GitHub Actions:** recreate the SVGs on a schedule and commit them to the
-  profile repository when they change.
+[MIT](LICENSE)
