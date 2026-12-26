@@ -1,0 +1,25 @@
+{
+  "sections": [
+    {
+      "title": "ada@github",
+      "fields": [
+        { "key": "Name", "value": "Ada Example" },
+        { "key": "Job Title", "value": "Software Engineer" },
+        { "key": "Languages", "value": "Python, Rust, TypeScript" }
+      ]
+    },
+    {
+      "fields": [
+        { "key": "Hobbies.Software", "value": "Compilers, Pixel Art" },
+        { "key": "Hobbies.Hardware", "value": "Mechanical Keyboards" }
+      ]
+    },
+    {
+      "title": "Contact",
+      "fields": [
+        { "key": "Email", "value": "ada@example.com" },
+        { "key": "Website", "value": "https://example.com" }
+      ]
+    }
+  ]
+}

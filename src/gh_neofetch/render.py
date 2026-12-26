@@ -34,7 +34,7 @@ class Theme(NamedTuple):
     text: dict[Style, str]
 
 
-# Colors from https://github.com/TonyGrif/neofetch-profile
+# Colors from https://github.com/jeantimex/neofetch-profile
 DARK = Theme(
     background="#161b22",
     art="#c9d1d9",
