@@ -7,7 +7,9 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from gh_neofetch.ascii_art import image_to_ascii
-from gh_neofetch.card import build_card, load_config
+from gh_neofetch.card import ConfigError, build_card, load_config
+from gh_neofetch.github import fetch_placeholders
+from gh_neofetch.placeholders import fill_placeholders, find_placeholders
 from gh_neofetch.render import DARK, LIGHT, render_svg, render_terminal
 
 
@@ -46,6 +48,11 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("image", type=Path, help="image to turn into ASCII art")
     parser.add_argument("config", type=Path, help="JSON file with the card's text")
     parser.add_argument(
+        "--username",
+        metavar="NAME",
+        help="GitHub user whose details fill placeholders such as {{name}}",
+    )
+    parser.add_argument(
         "--width",
         type=int,
         default=38,
@@ -70,10 +77,17 @@ def run(args: argparse.Namespace) -> None:
         args: Arguments from `parse_args`.
 
     Raises:
-        ValueError: If the config or the art width is invalid.
-        OSError: If a file cannot be read or written.
+        ValueError: If the config or the art width is invalid, or if the config
+            has placeholders but no username was given.
+        OSError: If a file cannot be read or written, or a GitHub lookup fails.
     """
-    card = build_card(load_config(args.config))
+    config = load_config(args.config)
+    if find_placeholders(config):
+        if not args.username:
+            raise ConfigError("the config has placeholders, so --username is needed")
+        config = fill_placeholders(config, fetch_placeholders(args.username))
+
+    card = build_card(config)
     art = image_to_ascii(args.image, args.width, args.invert)
 
     if args.svg:

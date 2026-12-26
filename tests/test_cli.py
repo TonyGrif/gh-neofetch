@@ -3,7 +3,9 @@ import json
 import pytest
 from PIL import Image
 
+from gh_neofetch import cli
 from gh_neofetch.cli import main
+from gh_neofetch.github import GitHubError
 
 
 @pytest.fixture
@@ -19,6 +21,28 @@ def config(tmp_path):
     fields = [{"key": "Name", "value": "Me"}]
     path.write_text(json.dumps({"sections": [{"fields": fields}]}))
     return str(path)
+
+
+@pytest.fixture
+def placeholder_config(tmp_path):
+    path = tmp_path / "placeholders.json"
+    path.write_text(json.dumps({"sections": [{"title": "{{username}}@github"}]}))
+    return str(path)
+
+
+@pytest.fixture(autouse=True)
+def lookups(monkeypatch):
+    """Replace the GitHub lookup, and record the usernames requested."""
+    usernames = []
+
+    def fake_fetch(username):
+        usernames.append(username)
+        if username == "missing":
+            raise GitHubError("GitHub user not found")
+        return {"username": username}
+
+    monkeypatch.setattr(cli, "fetch_placeholders", fake_fetch)
+    return usernames
 
 
 def test_prints_plain_card_when_piped(image, config, capsys):
@@ -73,3 +97,32 @@ def test_bad_input_exits_without_writing(
     assert str(error.value).startswith("gh-neofetch: error: ")
     assert not folder.exists()
     assert capsys.readouterr().out == ""
+
+
+def test_fills_placeholders(image, placeholder_config, capsys):
+    main([image, placeholder_config, "--username", "ada"])
+
+    assert "ada@github -" in capsys.readouterr().out
+
+
+def test_no_lookup_without_placeholders(image, config, lookups):
+    main([image, config, "--username", "ada"])
+
+    assert lookups == []
+
+
+@pytest.mark.parametrize(
+    ("options", "message"),
+    [([], "--username is needed"), (["--username", "missing"], "user not found")],
+)
+def test_failed_lookup_keeps_existing_svgs(
+    image, placeholder_config, tmp_path, options, message
+):
+    svg = tmp_path / "neofetch-dark.svg"
+    svg.write_text("old card")
+
+    with pytest.raises(SystemExit, match=message):
+        main([image, placeholder_config, "--svg", str(tmp_path), *options])
+
+    assert svg.read_text() == "old card"
+    assert not (tmp_path / "neofetch-light.svg").exists()
