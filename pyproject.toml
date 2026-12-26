@@ -21,4 +21,10 @@ testpaths = ["tests"]
 addopts = "--cov=gh_neofetch --cov-report=term-missing"
 
 [tool.ruff.lint]
-extend-select = ["I", "UP", "B"]
+extend-select = ["I", "UP", "B", "D"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["D"]
