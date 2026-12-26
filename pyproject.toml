@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Neofetch-style ASCII art card for the terminal and GitHub profiles"
 readme = "README.md"
 requires-python = ">=3.15"
-dependencies = ["pillow>=12"]
+dependencies = ["certifi", "pillow>=12"]
 
 [project.scripts]
 gh-neofetch = "gh_neofetch.cli:main"
