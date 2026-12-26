@@ -59,12 +59,14 @@ The configuration is a JSON file with a list of sections. See
 ```
 
 - `title` is optional.
+- Add `"columns": 2` to a section to show its fields in pairs. This suits short
+  values such as numbers.
 - Titles, keys and values must be text, so write `"5"` rather than `5`.
 - The card widens to fit long values.
 - Only what is in the file is shown. Nothing is added by default.
 
 Config files for neofetch-profile also load, but only `sections`, `title`,
-`fields`, `key` and `value` are used. Other options are ignored.
+`fields`, `key` and `value` are used from them. Other options are ignored.
 
 ### Placeholders
 
@@ -112,6 +114,7 @@ For example, this section shows your GitHub stats:
 ```json
 {
   "title": "GitHub Stats",
+  "columns": 2,
   "fields": [
     { "key": "Repos", "value": "{{repos}}" },
     { "key": "Stars", "value": "{{stars}}" },
@@ -120,6 +123,13 @@ For example, this section shows your GitHub stats:
     { "key": "Uptime", "value": "{{uptime}}" }
   ]
 }
+```
+
+```
+GitHub Stats -——————————————————————————————————————————————
+. Repos: ................. 54 | Stars: ................... 3
+. Forks: .................. 2 | Followers: .............. 10
+. Uptime: ................................ 4 years, 8 months
 ```
 
 ## GitHub Profile

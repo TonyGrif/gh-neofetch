@@ -33,7 +33,7 @@ jobs:
           # Other jobs can use up GitHub's hourly request limit for this machine.
           # If that happens, wait for it to reset.
           for attempt in 1 2 3 4; do
-            if uvx --from git+https://github.com/TonyGrif/gh-neofetch@v0.1.0 \
+            if uvx --from git+https://github.com/TonyGrif/gh-neofetch@v0.2.0 \
               gh-neofetch "$image" "$CONFIG" --username "$username" --svg . \
               2> "$RUNNER_TEMP/errors"; then
               exit 0
